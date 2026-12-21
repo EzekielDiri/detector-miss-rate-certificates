@@ -21,14 +21,14 @@ MARK = {"pooled": "s", "transfer": "^", "quantiles": "D", "ratio": "o"}
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["Times New Roman"], "mathtext.fontset": "stix",
-    "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "xtick.labelsize": 7,
-    "ytick.labelsize": 7, "legend.fontsize": 7, "axes.linewidth": 0.6, "lines.linewidth": 1.2,
+    "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8, "xtick.labelsize": 8,
+    "ytick.labelsize": 8, "legend.fontsize": 8, "axes.linewidth": 0.6, "lines.linewidth": 1.2,
     "lines.markersize": 3.5, "legend.frameon": False,
 })
 
 
 def save(fig, name):
-    fig.savefig(OUT / f"{name}.png", dpi=400, bbox_inches="tight", pad_inches=0.02)
+    fig.savefig(OUT / f"{name}.png", dpi=600, bbox_inches="tight", pad_inches=0.02)
     plt.close(fig)
 
 
@@ -52,7 +52,7 @@ def method():
             scores[i] = max(scores[i], scores[i - 1] + 0.34)
         a.plot(scores, np.full(len(scores), y), "o", ms=3, mfc="none", mec="#666666", mew=0.6)
         a.plot(scores[2], y, "|", ms=9, mew=1.8, color="black")
-        a.text(scores[2], y - 0.27, f"$\\tau_{tag}$", ha="center", va="bottom", fontsize=7)
+        a.text(scores[2], y - 0.27, f"$\\tau_{tag}$", ha="center", va="bottom", fontsize=8)
     a.set_yticks([0, 1, 2, 3, 4], ["1", "2", "3", "$\\vdots$", "$K$"])
     a.tick_params(axis="y", length=0)
     a.set_ylim(4.4, -0.9)
@@ -66,7 +66,7 @@ def method():
     b.axvline(t, color="black", lw=0.8)
     top = heights.max() * 1.45
     b.set_ylim(0, top)
-    b.text(t + 0.15, top * 0.95, "$t_R$, the $(k^*+1)$th lowest", va="top", fontsize=7)
+    b.text(t + 0.15, top * 0.95, "$t_R$, the $(k^*+1)$th lowest", va="top", fontsize=8)
     b.set_ylabel("Count")
     b.set_title("2. Threshold from those scores", fontsize=8)
     b.set_xlabel("Kept scores $\\tau_j$\n(b)")
@@ -81,10 +81,10 @@ def method():
     c.axvline(t_h, color="black", lw=0.8, ls="--")
     c.text(t_r + 0.2, 1.08, "$t_R$", va="top")
     c.text(t_h - 0.2, 1.08, "$t_h$", ha="right", va="top")
-    c.text(-4.2, 0.62, "real", ha="right", fontsize=7)
-    c.text(3.0, 0.43, "new\ngenerator", fontsize=7)
+    c.text(-4.2, 0.62, "real", ha="right", fontsize=8)
+    c.text(3.0, 0.43, "new\ngenerator", fontsize=8)
     c.annotate("flagged", (5.9, 0.88), (1.3, 0.88), va="center",
-               arrowprops={"arrowstyle": "->", "lw": 0.6}, fontsize=7)
+               arrowprops={"arrowstyle": "->", "lw": 0.6}, fontsize=8)
     c.set_ylim(-0.11, 1.12)
     c.set_yticks([])
     c.set_ylabel("Density")
@@ -113,7 +113,7 @@ def samples():
             for spine in ax.spines.values():
                 spine.set_visible(False)
             if names:
-                ax.set_xlabel(names[i], fontsize=7, labelpad=2)
+                ax.set_xlabel(names[i], fontsize=8, labelpad=2)
         line[0].set_ylabel(label)
     fig.subplots_adjust(wspace=0.04, hspace=0.04)
     save(fig, "samples")
@@ -150,7 +150,7 @@ def histograms(res):
 
 def splits(res):
     methods = ["fixed", "pooled", "weighted", "transfer", "quantiles", "ratio"]
-    fig, axes = plt.subplots(2, 3, figsize=(TWO, 2.0), sharey="row")
+    fig, axes = plt.subplots(2, 3, figsize=(TWO, 2.2), sharey="row")
     for col, det in enumerate(DETECTORS):
         per = pick(res["per_split"], detector=det, alpha=0.1)["methods"]
         for row, key in enumerate(("covered", "false_alarm")):
@@ -170,8 +170,8 @@ def splits(res):
                 ax.set_xticklabels([])
             else:
                 ax.set_xticklabels([LABEL[m] for m in methods], rotation=45, ha="right")
-    axes[0, 0].set_ylabel("Share within\nlevel")
-    axes[1, 0].set_ylabel("False alarm\nrate")
+    axes[0, 0].set_ylabel("Share")
+    axes[1, 0].set_ylabel("FA rate")
     fig.tight_layout(w_pad=0.5, h_pad=0.6)
     save(fig, "splits")
 
@@ -200,7 +200,7 @@ def simulation():
 
 
 def orders(res):
-    fig, axes = plt.subplots(2, 1, figsize=(ONE, 3.1), sharex=True, sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(ONE, 1.6), sharex=True, sharey=True)
     colours = {"resnet": "#0033A0", "clip": "#009E73", "spectrum": "#D55E00"}
     marks = {"resnet": "o", "clip": "s", "spectrum": "^"}
     for ax, alpha in zip(axes, (0.1, 0.2)):
@@ -210,13 +210,14 @@ def orders(res):
                     marker=marks[det], label=NAMES[det])
         ax.axvline(int(alpha * 29), color="#555555", lw=0.8, ls=":")
         ax.set_title(f"$\\alpha$ = {alpha}")
-        ax.set_ylabel("False alarm rate")
+        ax.set_xlabel("Order $k$")
         ax.grid(lw=0.3, color="#DDDDDD")
     axes[0].set_ylim(-0.02, 1.06)
-    axes[1].set_xlabel("Order $k$ of the calibration statistic")
-    fig.tight_layout(h_pad=0.5)
+    axes[0].set_xticks(range(0, 9, 2))
+    axes[0].set_ylabel("False alarm rate")
+    fig.tight_layout(w_pad=0.6)
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.07))
+    fig.legend(handles, labels, loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.1))
     save(fig, "orders")
 
 
