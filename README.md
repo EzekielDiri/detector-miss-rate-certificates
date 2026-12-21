@@ -63,6 +63,7 @@ Experiments, simulation, figures and tests from the stored scores:
 python Code/test_certify.py
 python Code/experiments.py
 python Code/simulate.py
+python Code/exact_shares.py
 python Code/make_figures.py
 ```
 

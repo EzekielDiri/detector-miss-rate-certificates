@@ -194,7 +194,7 @@ def simulation():
     axes[1].set_xscale("log", base=2)
     axes[1].set_xticks(x, [f"{v:g}" for v in x])
     axes[1].set_xlabel("Standard deviation between generator means")
-    axes[0].legend(ncol=2, loc="lower right")
+    axes[0].legend(ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
     fig.tight_layout(h_pad=0.5)
     save(fig, "simulation")
 
