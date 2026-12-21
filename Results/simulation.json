@@ -1,0 +1,146 @@
+[
+ {
+  "spread": 0.25,
+  "method": "pooled",
+  "coverage": 0.6003978544388735,
+  "confidence": 0.0
+ },
+ {
+  "spread": 0.25,
+  "method": "transfer",
+  "coverage": 0.9999999999976104,
+  "confidence": 1.0
+ },
+ {
+  "spread": 0.25,
+  "method": "quantiles",
+  "coverage": 0.9908396211987696,
+  "confidence": 1.0
+ },
+ {
+  "spread": 0.25,
+  "method": "ratio",
+  "coverage": 0.9991779029570687,
+  "confidence": 1.0
+ },
+ {
+  "spread": 0.5,
+  "method": "pooled",
+  "coverage": 0.6382513605826007,
+  "confidence": 0.0
+ },
+ {
+  "spread": 0.5,
+  "method": "transfer",
+  "coverage": 0.9999781462492926,
+  "confidence": 1.0
+ },
+ {
+  "spread": 0.5,
+  "method": "quantiles",
+  "coverage": 0.9519894583722539,
+  "confidence": 1.0
+ },
+ {
+  "spread": 0.5,
+  "method": "ratio",
+  "coverage": 0.9874063707986876,
+  "confidence": 1.0
+ },
+ {
+  "spread": 1.0,
+  "method": "pooled",
+  "coverage": 0.7130555000508336,
+  "confidence": 0.0
+ },
+ {
+  "spread": 1.0,
+  "method": "transfer",
+  "coverage": 0.9972043648554996,
+  "confidence": 1.0
+ },
+ {
+  "spread": 1.0,
+  "method": "quantiles",
+  "coverage": 0.922124095611971,
+  "confidence": 0.917
+ },
+ {
+  "spread": 1.0,
+  "method": "ratio",
+  "coverage": 0.9725861810693557,
+  "confidence": 1.0
+ },
+ {
+  "spread": 2.0,
+  "method": "pooled",
+  "coverage": 0.7920709251878096,
+  "confidence": 0.0
+ },
+ {
+  "spread": 2.0,
+  "method": "transfer",
+  "coverage": 0.9871873126184891,
+  "confidence": 1.0
+ },
+ {
+  "spread": 2.0,
+  "method": "quantiles",
+  "coverage": 0.9095370217849624,
+  "confidence": 0.7295
+ },
+ {
+  "spread": 2.0,
+  "method": "ratio",
+  "coverage": 0.9653815154287614,
+  "confidence": 1.0
+ },
+ {
+  "spread": 4.0,
+  "method": "pooled",
+  "coverage": 0.8461449971591476,
+  "confidence": 0.004
+ },
+ {
+  "spread": 4.0,
+  "method": "transfer",
+  "coverage": 0.9775455307284974,
+  "confidence": 1.0
+ },
+ {
+  "spread": 4.0,
+  "method": "quantiles",
+  "coverage": 0.9052250390477002,
+  "confidence": 0.641
+ },
+ {
+  "spread": 4.0,
+  "method": "ratio",
+  "coverage": 0.9628099423964641,
+  "confidence": 1.0
+ },
+ {
+  "spread": 8.0,
+  "method": "pooled",
+  "coverage": 0.8747187072525532,
+  "confidence": 0.1
+ },
+ {
+  "spread": 8.0,
+  "method": "transfer",
+  "coverage": 0.9714760902720234,
+  "confidence": 1.0
+ },
+ {
+  "spread": 8.0,
+  "method": "quantiles",
+  "coverage": 0.9032766041377215,
+  "confidence": 0.59
+ },
+ {
+  "spread": 8.0,
+  "method": "ratio",
+  "coverage": 0.961939115188113,
+  "confidence": 1.0
+ }
+]

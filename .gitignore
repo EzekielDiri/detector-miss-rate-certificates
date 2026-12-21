@@ -1,0 +1,9 @@
+Examples from published papers/
+Literature/
+Data/data/
+Data/images224.npy
+Data/download.log
+Code/__pycache__/
+Code/build_paper.py
+Code/paper_text.py
+Code/check_numbers.py

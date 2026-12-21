@@ -1,0 +1,23 @@
+epoch 1 loss 0.356
+epoch 2 loss 0.3177
+epoch 3 loss 0.3185
+epoch 4 loss 0.3103
+epoch 5 loss 0.3068
+epoch 6 loss 0.306
+epoch 7 loss 0.2942
+epoch 8 loss 0.2889
+epoch 9 loss 0.2799
+epoch 10 loss 0.2676
+epoch 11 loss 0.2647
+epoch 12 loss 0.2584
+epoch 13 loss 0.2608
+epoch 14 loss 0.2504
+epoch 15 loss 0.2388
+epoch 16 loss 0.2304
+epoch 17 loss 0.2238
+epoch 18 loss 0.2137
+epoch 19 loss 0.206
+epoch 20 loss 0.2009
+resnet done
+clip done
+spectrum done
