@@ -17,7 +17,11 @@ Distribution-free thresholds that keep the miss rate of synthetic image detector
 
 ![Method](Figures/method.png)
 
-The two certificates. One uses calibration generators only and the other adds a few images of the new generator.
+Thresholds for the CLIP detector on one split. Left, the scores of eight calibration generators with the third lowest of each marked. Middle, those values in order, of which the 11th is taken. Right, real images and GLIDE with the two thresholds.
+
+![Sample images](Figures/samples.png)
+
+Real images (top), latent diffusion generators of the pool (middle) and outside generators (bottom). Images from [Community Forensics](https://huggingface.co/datasets/OwensLab/CommunityForensics-Small), CC BY-NC-SA 4.0.
 
 ![Score distributions](Figures/scores.png)
 
@@ -71,7 +75,7 @@ python Code/prepare.py
 python Code/scores.py
 ```
 
-`prepare.py` writes an 11 GB image array to `Data`.
+`prepare.py` writes an 11 GB image array to `Data`. The sample images figure is drawn only when that array is present.
 
 ## Folders
 

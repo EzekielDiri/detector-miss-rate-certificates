@@ -5,8 +5,10 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.patches import FancyBboxPatch
+from scipy.stats import binom
 
+from certify import allowed_misses
+from experiments import splits as splits_of, subsample
 from split import ROOT, load
 
 OUT = ROOT / "Figures"
@@ -37,40 +39,77 @@ def pick(rows, **want):
     return next(r for r in rows if all(r[k] == v for k, v in want.items()))
 
 
-def box(ax, x, y, w, h, text, fill):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.4,rounding_size=1.2",
-                                fc=fill, ec="#333333", lw=0.7))
-    ax.text(x + w / 2, y + h / 2, text, ha="center", va="center", fontsize=7.2, linespacing=1.25)
-
-
-def arrow(ax, start, end):
-    ax.annotate("", xy=end, xytext=start,
-                arrowprops={"arrowstyle": "-|>", "lw": 0.8, "color": "#333333", "shrinkA": 0, "shrinkB": 0})
-
-
 def method():
-    fig, ax = plt.subplots(figsize=(TWO, 2.35))
-    ax.set_xlim(0, 200)
-    ax.set_ylim(0, 66)
-    ax.axis("off")
-    blue, green, sand = "#DCE8F7", "#DDF0E4", "#FBEBCB"
-    box(ax, 2, 40, 40, 20, "$K$ calibration generators\n$n$ images of each,\nscored by the detector", blue)
-    box(ax, 55, 40, 40, 20, "One order statistic\nper generator\n$\\tau_j$ = $(k{+}1)$th smallest score", blue)
-    box(ax, 108, 40, 40, 20, "Binomial order statistic\nof $\\tau_1,\\ldots,\\tau_K$ at level\n$\\beta\\gamma$, $\\gamma=P(\\mathrm{Bin}(n,\\alpha)\\geq k{+}1)$",
-        blue)
-    box(ax, 161, 40, 36, 20, "Ratio threshold $t_R$\nvalid for a new\ngenerator with no\nimages from it", green)
-    box(ax, 2, 6, 40, 20, "$m$ images of\nthe new generator", sand)
-    box(ax, 55, 6, 40, 20, "$Y_{(r)}$ = $r$th smallest\nof their $m$ scores", sand)
-    box(ax, 108, 6, 40, 20, "Hedged threshold\n$t_h=\\min(t_R,\\,Y_{(r)})$", green)
-    box(ax, 161, 6, 36, 20, "Image flagged as\ngenerated if its\nscore $\\geq$ threshold", "#EEEEEE")
-    for x in (43, 96, 149):
-        arrow(ax, (x, 50), (x + 11, 50))
-    for x in (43, 96):
-        arrow(ax, (x, 16), (x + 11, 16))
-    arrow(ax, (149, 16), (160, 16))
-    arrow(ax, (179, 39), (179, 27))
-    arrow(ax, (165, 39), (146, 27))
+    d = load()
+    s = np.load(ROOT / "Results" / "scores.npz")["clip_base"].astype(float)
+    pool = [s[i] for i in d["pool"].values()]
+    cal, _ = next(splits_of(len(pool), len(pool) // 2, 1, 2))
+    subs = subsample([pool[i] for i in cal], np.random.default_rng(5))
+    k, n = 2, subs.shape[1]
+    tau = np.sort(subs[:, k])
+    level = 0.1 * binom.sf(k, n, 0.1)
+    order = allowed_misses(len(tau), level, 0.1) + 1
+    t_r = tau[order - 1]
+    glide = s[d["other"]["glide"]]
+    few = glide[np.random.default_rng(3).choice(len(glide), 22, replace=False)]
+    t_h = min(t_r, np.sort(few)[0])
+    real = s[d["real_test"]]
+
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(TWO, 2.1), sharex=True)
+    rows = np.random.default_rng(4).choice(len(subs), 8, replace=False)
+    for y, j in enumerate(rows, 1):
+        a.plot(subs[j], np.full(n, y), "o", ms=2.2, mfc="none", mec="#777777", mew=0.5)
+        a.plot(subs[j, k], y, "|", ms=9, mew=1.6, color="black")
+    a.set_yticks(range(1, 9))
+    a.set_ylim(0.3, 8.7)
+    a.invert_yaxis()
+    a.set_ylabel("Calibration generator")
+
+    b.step(tau, np.arange(1, len(tau) + 1), where="post", color="black", lw=1)
+    b.plot([-11, t_r, t_r], [order, order, -8], color="#555555", lw=0.7, ls=":")
+    b.plot(t_r, order, "o", ms=4, color="black")
+    b.annotate("$t_R$", (t_r, order), (t_r - 4.3, 75), arrowprops={"arrowstyle": "-", "lw": 0.5})
+    b.set_ylim(-8, 292)
+    b.set_ylabel("Order of $\\tau_j$")
+
+    hi = np.ceil(max(subs[rows].max(), glide.max())) + 0.5
+    bins = np.linspace(-11, hi, 80)
+    c.hist(real, bins, density=True, color="#BBBBBB", label="Real")
+    c.hist(glide, bins, density=True, histtype="step", color="black", lw=0.8, label="GLIDE")
+    top = c.get_ylim()[1] * 1.3
+    c.set_ylim(0, top)
+    for t, style, name, side in ((t_r, "-", "$t_R$", "left"), (t_h, "--", "$t_h$", "right")):
+        c.axvline(t, color="black", lw=0.8, ls=style)
+        c.text(t + (0.25 if side == "left" else -0.25), top * 0.96, name, ha=side, va="top")
+    c.set_yticks([])
+    c.set_ylabel("Density")
+    c.legend(loc="upper right", bbox_to_anchor=(1.0, 0.86), handlelength=1.2)
+
+    a.set_xlim(-11, hi)
+    for ax, tag in zip((a, b, c), "abc"):
+        ax.set_xlabel(f"Detector score\n({tag})")
+    fig.tight_layout(w_pad=1.2)
     save(fig, "method")
+
+
+def samples():
+    images = np.load(ROOT / "Data" / "images224.npy", mmap_mode="r")
+    rows = (("Real", (18129, 6155, 6082, 14097), None),
+            ("Pool", (2731, 4930, 50315, 29333), None),
+            ("Outside", (61049, 69254, 67896, 67534), ("DiT", "BigGAN", "GLIDE", "StyleGANXL")))
+    fig, axes = plt.subplots(3, 4, figsize=(ONE, 2.72))
+    for line, (label, picks, names) in zip(axes, rows):
+        for i, (ax, idx) in enumerate(zip(line, picks)):
+            ax.imshow(np.array(images[idx]))
+            ax.set_xticks([])
+            ax.set_yticks([])
+            for spine in ax.spines.values():
+                spine.set_visible(False)
+            if names:
+                ax.set_xlabel(names[i], fontsize=7, labelpad=2)
+        line[0].set_ylabel(label)
+    fig.subplots_adjust(wspace=0.04, hspace=0.04)
+    save(fig, "samples")
 
 
 def histograms(res):
@@ -104,7 +143,7 @@ def histograms(res):
 
 def splits(res):
     methods = ["fixed", "pooled", "weighted", "transfer", "quantiles", "ratio"]
-    fig, axes = plt.subplots(2, 3, figsize=(TWO, 3.5), sharey="row")
+    fig, axes = plt.subplots(2, 3, figsize=(TWO, 2.0), sharey="row")
     for col, det in enumerate(DETECTORS):
         per = pick(res["per_split"], detector=det, alpha=0.1)["methods"]
         for row, key in enumerate(("covered", "false_alarm")):
@@ -114,7 +153,8 @@ def splits(res):
                             boxprops={"lw": 0.6}, whiskerprops={"lw": 0.6}, capprops={"lw": 0.6})
             for patch, m in zip(bp["boxes"], methods):
                 patch.set_facecolor(COLOUR[m])
-            ax.set_ylim(-0.04, 1.04)
+            ax.set_ylim(-0.06, 1.06)
+            ax.set_yticks([0, 0.5, 1])
             ax.grid(axis="y", lw=0.3, color="#DDDDDD")
             ax.set_axisbelow(True)
             if row == 0:
@@ -123,8 +163,8 @@ def splits(res):
                 ax.set_xticklabels([])
             else:
                 ax.set_xticklabels([LABEL[m] for m in methods], rotation=45, ha="right")
-    axes[0, 0].set_ylabel("Test generators with\nmiss rate $\\leq$ 0.1")
-    axes[1, 0].set_ylabel("False alarm rate\non real images")
+    axes[0, 0].set_ylabel("Share within\nlevel")
+    axes[1, 0].set_ylabel("False alarm\nrate")
     fig.tight_layout(w_pad=0.5, h_pad=0.6)
     save(fig, "splits")
 
@@ -174,7 +214,7 @@ def orders(res):
 
 
 def calibrators(res):
-    fig, axes = plt.subplots(1, 3, figsize=(TWO, 1.9), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(TWO, 1.65), sharey=True)
     for ax, det in zip(axes, DETECTORS):
         rows = [r for r in res["calibrators"] if r["detector"] == det and r["alpha"] == 0.1]
         x = [r["k"] for r in rows]
@@ -225,6 +265,8 @@ def main():
     OUT.mkdir(exist_ok=True)
     res = json.loads((ROOT / "Results" / "results.json").read_text())
     method()
+    if (ROOT / "Data" / "images224.npy").exists():
+        samples()
     histograms(res)
     splits(res)
     simulation()
