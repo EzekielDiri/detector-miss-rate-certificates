@@ -5,10 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.stats import binom
 
-from certify import allowed_misses
-from experiments import splits as splits_of, subsample
 from split import ROOT, load
 
 OUT = ROOT / "Figures"
@@ -39,56 +36,66 @@ def pick(rows, **want):
     return next(r for r in rows if all(r[k] == v for k, v in want.items()))
 
 
+def density(x, mean, sd):
+    return np.exp(-0.5 * ((x - mean) / sd) ** 2) / sd
+
+
 def method():
-    d = load()
-    s = np.load(ROOT / "Results" / "scores.npz")["clip_base"].astype(float)
-    pool = [s[i] for i in d["pool"].values()]
-    cal, _ = next(splits_of(len(pool), len(pool) // 2, 1, 2))
-    subs = subsample([pool[i] for i in cal], np.random.default_rng(5))
-    k, n = 2, subs.shape[1]
-    tau = np.sort(subs[:, k])
-    level = 0.1 * binom.sf(k, n, 0.1)
-    order = allowed_misses(len(tau), level, 0.1) + 1
-    t_r = tau[order - 1]
-    glide = s[d["other"]["glide"]]
-    few = glide[np.random.default_rng(3).choice(len(glide), 22, replace=False)]
-    t_h = min(t_r, np.sort(few)[0])
-    real = s[d["real_test"]]
+    """Steps of the certificates, drawn with made-up scores."""
+    rng = np.random.default_rng(7)
+    fig, (a, b, c) = plt.subplots(1, 3, figsize=(TWO, 2.0))
 
-    fig, (a, b, c) = plt.subplots(1, 3, figsize=(TWO, 2.1), sharex=True)
-    rows = np.random.default_rng(4).choice(len(subs), 8, replace=False)
-    for y, j in enumerate(rows, 1):
-        a.plot(subs[j], np.full(n, y), "o", ms=2.2, mfc="none", mec="#777777", mew=0.5)
-        a.plot(subs[j, k], y, "|", ms=9, mew=1.6, color="black")
-    a.set_yticks(range(1, 9))
-    a.set_ylim(0.3, 8.7)
-    a.invert_yaxis()
+    for y, mean, tag in ((0, 1.0, "1"), (1, 0.3, "2"), (2, 1.5, "3"), (4, 0.7, "K")):
+        scores = np.sort(rng.normal(mean, 1.1, 12))
+        # keep the circles apart so the two below the bar can be counted
+        for i in range(1, len(scores)):
+            scores[i] = max(scores[i], scores[i - 1] + 0.34)
+        a.plot(scores, np.full(len(scores), y), "o", ms=3, mfc="none", mec="#666666", mew=0.6)
+        a.plot(scores[2], y, "|", ms=9, mew=1.8, color="black")
+        a.text(scores[2], y - 0.27, f"$\\tau_{tag}$", ha="center", va="bottom", fontsize=7)
+    a.set_yticks([0, 1, 2, 3, 4], ["1", "2", "3", "$\\vdots$", "$K$"])
+    a.tick_params(axis="y", length=0)
+    a.set_ylim(4.4, -0.9)
     a.set_ylabel("Calibration generator")
+    a.set_title("1. One score per generator", fontsize=8)
+    a.set_xlabel("Score\n(a)")
 
-    b.step(tau, np.arange(1, len(tau) + 1), where="post", color="black", lw=1)
-    b.plot([-11, t_r, t_r], [order, order, -8], color="#555555", lw=0.7, ls=":")
-    b.plot(t_r, order, "o", ms=4, color="black")
-    b.annotate("$t_R$", (t_r, order), (t_r - 4.3, 75), arrowprops={"arrowstyle": "-", "lw": 0.5})
-    b.set_ylim(-8, 292)
-    b.set_ylabel("Order of $\\tau_j$")
+    kept = np.sort(rng.normal(0, 1.2, 284))
+    t = kept[10]
+    heights, _, _ = b.hist(kept, 30, color="#BBBBBB")
+    b.axvline(t, color="black", lw=0.8)
+    top = heights.max() * 1.45
+    b.set_ylim(0, top)
+    b.text(t + 0.15, top * 0.95, "$t_R$, the $(k^*+1)$th lowest", va="top", fontsize=7)
+    b.set_ylabel("Count")
+    b.set_title("2. Threshold from those scores", fontsize=8)
+    b.set_xlabel("Kept scores $\\tau_j$\n(b)")
 
-    hi = np.ceil(max(subs[rows].max(), glide.max())) + 0.5
-    bins = np.linspace(-11, hi, 80)
-    c.hist(real, bins, density=True, color="#BBBBBB", label="Real")
-    c.hist(glide, bins, density=True, histtype="step", color="black", lw=0.8, label="GLIDE")
-    top = c.get_ylim()[1] * 1.3
-    c.set_ylim(0, top)
-    for t, style, name, side in ((t_r, "-", "$t_R$", "left"), (t_h, "--", "$t_h$", "right")):
-        c.axvline(t, color="black", lw=0.8, ls=style)
-        c.text(t + (0.25 if side == "left" else -0.25), top * 0.96, name, ha=side, va="top")
+    x = np.linspace(-6, 6, 400)
+    images = np.array([-1.5, -0.1, 0.9, 1.7, 2.9])
+    t_r, t_h = -0.4, images.min()
+    c.fill_between(x, density(x, -2.6, 1.1), color="#CCCCCC")
+    c.plot(x, density(x, 1.4, 1.6), color="black", lw=0.9)
+    c.plot(images, np.full(len(images), -0.05), "o", ms=3, color="black")
+    c.axvline(t_r, color="black", lw=0.8)
+    c.axvline(t_h, color="black", lw=0.8, ls="--")
+    c.text(t_r + 0.2, 1.08, "$t_R$", va="top")
+    c.text(t_h - 0.2, 1.08, "$t_h$", ha="right", va="top")
+    c.text(-4.2, 0.62, "real", ha="right", fontsize=7)
+    c.text(3.0, 0.43, "new\ngenerator", fontsize=7)
+    c.annotate("flagged", (5.9, 0.88), (1.3, 0.88), va="center",
+               arrowprops={"arrowstyle": "->", "lw": 0.6}, fontsize=7)
+    c.set_ylim(-0.11, 1.12)
     c.set_yticks([])
     c.set_ylabel("Density")
-    c.legend(loc="upper right", bbox_to_anchor=(1.0, 0.86), handlelength=1.2)
+    c.set_title("3. Lower it with new images", fontsize=8)
+    c.set_xlabel("Score\n(c)")
 
-    a.set_xlim(-11, hi)
-    for ax, tag in zip((a, b, c), "abc"):
-        ax.set_xlabel(f"Detector score\n({tag})")
-    fig.tight_layout(w_pad=1.2)
+    for ax in (a, b, c):
+        ax.set_xticks([])
+        ax.spines[["top", "right"]].set_visible(False)
+    b.set_yticks([])
+    fig.tight_layout(w_pad=1.5)
     save(fig, "method")
 
 

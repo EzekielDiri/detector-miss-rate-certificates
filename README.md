@@ -17,7 +17,7 @@ Distribution-free thresholds that keep the miss rate of synthetic image detector
 
 ![Method](Figures/method.png)
 
-Thresholds for the CLIP detector on one split. Left, the scores of eight calibration generators with the third lowest of each marked. Middle, those values in order, of which the 11th is taken. Right, real images and GLIDE with the two thresholds.
+Steps of the two certificates with made-up scores. Left, one score is kept from each calibration generator. Middle, the threshold is a low rank of those scores. Right, the threshold is applied to a new generator and lowered when images of it are available.
 
 ![Sample images](Figures/samples.png)
 
